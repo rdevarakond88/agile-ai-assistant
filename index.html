@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ask the Process - Internal Assistant</title>
+    <title>Ask the Process v2 - App-Aware Assistant</title>
     <style>
         * {
             margin: 0;
@@ -26,7 +26,7 @@
             border-radius: 16px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
             height: 90vh;
             display: flex;
             flex-direction: column;
@@ -48,6 +48,15 @@
         .header p {
             font-size: 14px;
             opacity: 0.9;
+        }
+        
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-top: 8px;
         }
         
         .chat-messages {
@@ -89,6 +98,27 @@
             background: white;
             color: #333;
             border: 1px solid #e0e0e0;
+        }
+        
+        .app-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .cert-warning {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin-left: 8px;
         }
         
         .input-container {
@@ -135,52 +165,6 @@
             cursor: not-allowed;
         }
         
-        .typing-indicator {
-            display: none;
-            padding: 12px 16px;
-            background: white;
-            border-radius: 12px;
-            border: 1px solid #e0e0e0;
-            max-width: 70px;
-        }
-        
-        .typing-indicator.active {
-            display: block;
-        }
-        
-        .typing-indicator span {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #667eea;
-            margin: 0 2px;
-            animation: typing 1.4s infinite;
-        }
-        
-        .typing-indicator span:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-        
-        .typing-indicator span:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-        
-        @keyframes typing {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-10px); }
-        }
-        
-        .context-badge {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            margin-bottom: 8px;
-        }
-        
         .example-queries {
             padding: 20px;
             background: #f9f9f9;
@@ -209,35 +193,78 @@
             color: white;
             border-color: #667eea;
         }
+        
+        .app-list {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        
+        .app-item {
+            padding: 8px;
+            background: white;
+            border-radius: 6px;
+            margin: 6px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .app-item:hover {
+            border-color: #667eea;
+            transform: translateX(4px);
+        }
+        
+        .app-item-title {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 13px;
+        }
+        
+        .app-item-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>🤖 Ask the Process</h1>
-            <p>Your AI assistant for internal processes & documentation</p>
+            <p>Your AI assistant for internal processes & app information</p>
+            <span class="version-badge">v2.0 - App-Aware</span>
         </div>
         
         <div class="example-queries">
             <h3>Try asking:</h3>
-            <button onclick="fillQuery('How do I renew the SSL certificate for the payment app?')">SSL Certificate Renewal</button>
-            <button onclick="fillQuery('I need production access for the API service')">Production Access</button>
-            <button onclick="fillQuery('What is the deployment process?')">Deployment Steps</button>
-            <button onclick="fillQuery('How do I create an API key?')">API Key Creation</button>
+            <button onclick="fillQuery('Tell me about app SVC-12345')">App Info</button>
+            <button onclick="fillQuery('Show me all payment apps')">Find Apps</button>
+            <button onclick="fillQuery('How do I renew the SSL cert for the Payment Gateway?')">SSL Renewal</button>
+            <button onclick="fillQuery('Who owns the analytics dashboard?')">Find Owner</button>
+            <button onclick="fillQuery('Which certs are expiring soon?')">Expiring Certs</button>
         </div>
         
         <div class="chat-messages" id="chatMessages">
             <div class="message assistant">
                 <div class="message-content">
-                    👋 Hi! I'm your internal process assistant. I can help you with:
-                    
-• SSL certificate renewals
-• Access requests (prod, database)
-• Deployment processes
-• Incident response
-• API keys & service accounts
+👋 Hi! I'm your app-aware assistant. Now I understand your applications!
 
-What can I help you with today?
+**New in v2:**
+• Ask about specific apps by ID or name
+• Find apps by team, owner, or keyword
+• Get app-specific contacts and details
+• Check certificate expiration status
+• See deployment history
+
+**Try:**
+• "Tell me about app SVC-12345"
+• "Show me all payment apps"
+• "Who owns the mobile API?"
+• "Which certs are expiring soon?"
+
+What can I help you with?
                 </div>
             </div>
         </div>
@@ -246,7 +273,7 @@ What can I help you with today?
             <input 
                 type="text" 
                 id="userInput" 
-                placeholder="Ask about any internal process..."
+                placeholder="Ask about apps, processes, or anything else..."
                 onkeypress="handleKeyPress(event)"
             />
             <button id="sendBtn" onclick="sendMessage()">Send</button>
@@ -254,50 +281,83 @@ What can I help you with today?
     </div>
 
     <script>
-        // Mock knowledge base
+        // App Registry
+        const appRegistry = {
+            "apps": [
+                {
+                    "id": "SVC-12345",
+                    "name": "Payment Gateway API",
+                    "team": "Payments Engineering",
+                    "owner": {"name": "John Doe", "email": "john.doe@company.com", "slack": "@johndoe"},
+                    "tech_lead": {"name": "Sarah Johnson", "email": "sarah.j@company.com"},
+                    "description": "Core payment processing API handling credit card transactions, refunds, and payment method management",
+                    "ssl_cert": {"expires": "2025-12-15", "status": "valid", "days_until_expiry": 65},
+                    "last_deployment": {"date": "2025-10-01", "version": "v2.3.0"},
+                    "on_call": {"primary": "Sarah Johnson", "backup": "Mike Chen"}
+                },
+                {
+                    "id": "SVC-67890",
+                    "name": "Payment Processing Service",
+                    "team": "Payments Engineering",
+                    "owner": {"name": "Mike Chen", "email": "mike.chen@company.com"},
+                    "ssl_cert": {"expires": "2026-03-20", "status": "valid", "days_until_expiry": 160},
+                    "last_deployment": {"date": "2025-09-28", "version": "v1.8.2"}
+                },
+                {
+                    "id": "SVC-11111",
+                    "name": "User Authentication Service",
+                    "team": "Platform Engineering",
+                    "owner": {"name": "Emily Wang", "email": "emily.wang@company.com"},
+                    "ssl_cert": {"expires": "2025-11-30", "status": "valid", "days_until_expiry": 50},
+                    "last_deployment": {"date": "2025-10-05", "version": "v3.1.0"}
+                },
+                {
+                    "id": "SVC-22222",
+                    "name": "Analytics Dashboard",
+                    "team": "Data Engineering",
+                    "owner": {"name": "Alex Martinez", "email": "alex.m@company.com"},
+                    "ssl_cert": {"expires": "2025-10-25", "status": "expiring_soon", "days_until_expiry": 14},
+                    "last_deployment": {"date": "2025-10-08", "version": "v2.0.1"}
+                },
+                {
+                    "id": "SVC-33333",
+                    "name": "Mobile API Gateway",
+                    "team": "Mobile Engineering",
+                    "owner": {"name": "Lisa Park", "email": "lisa.park@company.com"},
+                    "ssl_cert": {"expires": "2026-01-10", "status": "valid", "days_until_expiry": 91},
+                    "last_deployment": {"date": "2025-10-10", "version": "v4.2.0"}
+                },
+                {
+                    "id": "SVC-44444",
+                    "name": "Notification Service",
+                    "team": "Platform Engineering",
+                    "owner": {"name": "Rachel Green", "email": "rachel.g@company.com"},
+                    "ssl_cert": {"expires": "2025-11-05", "status": "valid", "days_until_expiry": 25},
+                    "last_deployment": {"date": "2025-10-07", "version": "v1.5.3"}
+                }
+            ]
+        };
+
+        // Process knowledge base
         const knowledgeBase = {
             "processes": [
                 {
                     "id": "cert_renewal",
                     "keywords": ["certificate", "ssl", "tls", "cert renewal", "https"],
                     "title": "SSL/TLS Certificate Renewal",
-                    "content": "To renew an SSL certificate:\n1. Submit request via ServiceNow (Form: CERT-REN-001)\n2. Specify application name and environment (dev/staging/prod)\n3. Certificate team will generate new cert within 2-3 business days\n4. You'll receive email with download link\n5. Deploy using standard deployment pipeline\n\nContacts:\n- Certificate Team: cert-team@company.com\n- Escalations: security-ops@company.com\n\nEstimated timeline: 3-5 business days total",
-                    "related_apps": ["payment", "api", "web"]
+                    "content": "To renew an SSL certificate:\n1. Submit request via ServiceNow (Form: CERT-REN-001)\n2. Specify application name and environment\n3. Certificate team generates new cert (2-3 business days)\n4. Deploy using standard deployment pipeline\n\nContacts:\n- Certificate Team: cert-team@company.com\n- Escalations: security-ops@company.com\n\nTimeline: 3-5 business days"
                 },
                 {
                     "id": "prod_access",
-                    "keywords": ["production access", "prod access", "production environment", "prod env"],
+                    "keywords": ["production access", "prod access"],
                     "title": "Production Environment Access",
-                    "content": "To request production access:\n1. Complete security training (mandatory): security.company.com/training\n2. Get manager approval via email\n3. Submit access request in ServiceNow (Form: ACCESS-PROD)\n4. Include business justification\n5. Access granted within 24-48 hours after approval\n\nContacts:\n- Access Management: access-team@company.com\n- Your direct manager for approval\n\nNote: Access is role-based and reviewed quarterly",
-                    "related_apps": ["all"]
+                    "content": "To request production access:\n1. Complete security training\n2. Get manager approval\n3. Submit via ServiceNow (Form: ACCESS-PROD)\n4. Access granted within 24-48 hours\n\nContact: access-team@company.com"
                 },
                 {
                     "id": "deployment_process",
-                    "keywords": ["deploy", "deployment", "release", "push to prod"],
-                    "title": "Standard Deployment Process",
-                    "content": "Deployment steps:\n1. Ensure all tests pass in staging\n2. Create deployment ticket in Jira\n3. Schedule deployment window (avoid Fridays!)\n4. Get approval from Tech Lead\n5. Use Jenkins pipeline for automated deployment\n6. Monitor for 30 minutes post-deployment\n7. Update runbook if process changed\n\nContacts:\n- DevOps Team: devops@company.com\n- On-call engineer: Use PagerDuty\n\nDeployment windows: Tue-Thu, 10am-3pm EST",
-                    "related_apps": ["payment", "api", "web", "mobile"]
-                },
-                {
-                    "id": "incident_response",
-                    "keywords": ["incident", "outage", "down", "not working", "emergency"],
-                    "title": "Incident Response Protocol",
-                    "content": "If you detect an incident:\n1. Page on-call engineer via PagerDuty immediately\n2. Create incident ticket in ServiceNow (CRITICAL priority)\n3. Join war room: Zoom link in incident channel\n4. Follow incident commander's instructions\n5. Do NOT attempt fixes without coordination\n\nContacts:\n- Incident Commander: Use PagerDuty\n- Backup: incident-response@company.com\n- Executive notification (P0 only): exec-oncall@company.com\n\nResponse times: P0 (15min), P1 (1hr), P2 (4hrs)",
-                    "related_apps": ["all"]
-                },
-                {
-                    "id": "api_keys",
-                    "keywords": ["api key", "api keys", "api token", "service account"],
-                    "title": "API Key / Service Account Creation",
-                    "content": "To create API keys or service accounts:\n1. Document the integration need in Confluence\n2. Submit request via ServiceNow (Form: API-KEY-REQ)\n3. Specify scope and permissions needed\n4. Security review (1-2 days)\n5. Keys generated and stored in Vault\n6. Rotate keys every 90 days (automated reminder sent)\n\nContacts:\n- API Management: api-team@company.com\n- Security review: appsec@company.com\n\nBest practices: Never commit keys to git, use environment variables",
-                    "related_apps": ["api", "integration", "mobile"]
-                },
-                {
-                    "id": "database_access",
-                    "keywords": ["database", "db access", "sql", "query database"],
-                    "title": "Database Access Request",
-                    "content": "To get database access:\n1. Complete database security training\n2. Request read-only access first (unless justified)\n3. Submit via ServiceNow (Form: DB-ACCESS)\n4. Include specific databases needed\n5. DBA review and approval (2-3 days)\n6. Access granted via VPN + credentials in Vault\n\nContacts:\n- Database Team: dba-team@company.com\n- Data governance: data-gov@company.com\n\nImportant: Write access requires VP approval",
-                    "related_apps": ["all"]
+                    "keywords": ["deploy", "deployment", "release"],
+                    "title": "Deployment Process",
+                    "content": "Deployment steps:\n1. Ensure tests pass in staging\n2. Create Jira ticket\n3. Schedule deployment window\n4. Get Tech Lead approval\n5. Use Jenkins pipeline\n6. Monitor for 30 minutes\n\nWindows: Tue-Thu, 10am-3pm EST"
                 }
             ]
         };
@@ -325,26 +385,108 @@ What can I help you with today?
             
             const contentDiv = document.createElement('div');
             contentDiv.className = 'message-content';
-            contentDiv.textContent = content;
+            contentDiv.innerHTML = content;
             
             messageDiv.appendChild(contentDiv);
             messagesDiv.appendChild(messageDiv);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
 
-        function extractAppMention(query) {
-            const apps = ['payment', 'api', 'web', 'mobile', 'integration'];
-            const lowerQuery = query.toLowerCase();
+        function findApp(query) {
+            const lowerQuery = query.toLowerCase().replace(/[\s\-]/g, ''); // Remove spaces and dashes
             
-            for (const app of apps) {
-                if (lowerQuery.includes(app)) {
+            // Try exact ID match first (normalized)
+            for (const app of appRegistry.apps) {
+                const normalizedId = app.id.toLowerCase().replace(/[\s\-]/g, '');
+                if (lowerQuery.includes(normalizedId)) {
                     return app;
                 }
             }
+            
+            // Try name match
+            for (const app of appRegistry.apps) {
+                const normalizedName = app.name.toLowerCase().replace(/[\s\-]/g, '');
+                if (lowerQuery.includes(normalizedName)) {
+                    return app;
+                }
+            }
+            
+            // Try partial ID match (just the numbers)
+            for (const app of appRegistry.apps) {
+                const idNumbers = app.id.match(/\d+/);
+                if (idNumbers && lowerQuery.includes(idNumbers[0])) {
+                    return app;
+                }
+            }
+            
             return null;
         }
 
-        function findRelevantProcess(query) {
+        function searchApps(query) {
+            const lowerQuery = query.toLowerCase();
+            const results = [];
+            
+            // Extract search keywords (remove common words)
+            const keywords = lowerQuery
+                .replace(/show me|find|search|list|all|apps?|application/g, '')
+                .trim()
+                .split(/\s+/)
+                .filter(word => word.length > 2);
+            
+            for (const app of appRegistry.apps) {
+                const searchText = `${app.name} ${app.team} ${app.owner.name} ${app.id}`.toLowerCase();
+                
+                // Check if any keyword matches
+                const matches = keywords.some(keyword => searchText.includes(keyword));
+                
+                if (matches || keywords.length === 0) {
+                    results.push(app);
+                }
+            }
+            
+            return results;
+        }
+
+        function formatAppInfo(app) {
+            let certWarning = '';
+            if (app.ssl_cert.days_until_expiry < 30) {
+                certWarning = '<span class="cert-warning">⚠️ Expiring Soon</span>';
+            }
+            
+            return `
+<div class="app-badge">${app.id}</div>${certWarning}
+
+📱 <strong>${app.name}</strong>
+
+👤 <strong>Owner:</strong> ${app.owner.name} (${app.owner.email})
+👥 <strong>Team:</strong> ${app.team}
+
+🔒 <strong>SSL Certificate:</strong> Expires ${app.ssl_cert.expires} (${app.ssl_cert.days_until_expiry} days)
+🚀 <strong>Last Deployment:</strong> ${app.last_deployment.version} on ${app.last_deployment.date}
+
+What would you like to know about this app?`;
+        }
+
+        function formatAppList(apps) {
+            let html = `<strong>Found ${apps.length} app(s):</strong><div class="app-list">`;
+            
+            for (const app of apps) {
+                let certStatus = '';
+                if (app.ssl_cert.days_until_expiry < 30) {
+                    certStatus = ' ⚠️ Cert expiring soon';
+                }
+                html += `
+<div class="app-item" onclick="fillQuery('Tell me about app ${app.id}')">
+    <div class="app-item-title">${app.name} (${app.id})</div>
+    <div class="app-item-subtitle">${app.team} • ${app.owner.name}${certStatus}</div>
+</div>`;
+            }
+            
+            html += '</div>Click any app to learn more.';
+            return html;
+        }
+
+        function findProcess(query) {
             const lowerQuery = query.toLowerCase();
             
             for (const process of knowledgeBase.processes) {
@@ -364,47 +506,93 @@ What can I help you with today?
             
             if (!query) return;
             
-            // Disable input
             input.disabled = true;
             sendBtn.disabled = true;
             
-            // Add user message
             addMessage(query, true);
             input.value = '';
             
-            // Update context
-            const mentionedApp = extractAppMention(query);
-            if (mentionedApp) {
-                conversationContext.currentApp = mentionedApp;
-            }
+            await new Promise(resolve => setTimeout(resolve, 500));
             
-            // Find relevant process
-            const relevantProcess = findRelevantProcess(query);
-            
-            // Simulate thinking
-            await new Promise(resolve => setTimeout(resolve, 800));
-            
-            // Generate response
             let response = '';
+            const lowerQuery = query.toLowerCase();
             
-            if (relevantProcess) {
-                if (conversationContext.currentApp) {
-                    response = `For the ${conversationContext.currentApp} application:\n\n`;
+            // Check for app-specific queries
+            if (lowerQuery.includes('tell me about') || lowerQuery.includes('info about') || lowerQuery.includes('details about')) {
+                const app = findApp(query);
+                if (app) {
+                    conversationContext.currentApp = app;
+                    response = formatAppInfo(app);
+                } else {
+                    response = "I couldn't find that app. Try:\n• Using the app ID (e.g., SVC-12345)\n• Using the full app name\n• Searching with keywords";
                 }
-                response += `📋 ${relevantProcess.title}\n\n${relevantProcess.content}`;
-            } else {
-                response = "I couldn't find specific information about that. I can help with:\n\n";
-                response += "• SSL certificate renewals\n";
-                response += "• Production & database access\n";
-                response += "• Deployment processes\n";
-                response += "• Incident response\n";
-                response += "• API keys & service accounts\n\n";
-                response += "Could you rephrase your question or pick one of these topics?";
+            }
+            // Search queries
+            else if (lowerQuery.includes('show me') || lowerQuery.includes('find') || lowerQuery.includes('search') || lowerQuery.includes('list')) {
+                const apps = searchApps(query);
+                if (apps.length > 0) {
+                    response = formatAppList(apps);
+                } else {
+                    response = "No apps found matching your search. Try different keywords.";
+                }
+            }
+            // Expiring certs
+            else if (lowerQuery.includes('expiring') && lowerQuery.includes('cert')) {
+                const expiringApps = appRegistry.apps.filter(app => app.ssl_cert.days_until_expiry < 60);
+                response = formatAppList(expiringApps);
+            }
+            // Owner queries
+            else if (lowerQuery.includes('who owns') || lowerQuery.includes('owner of')) {
+                const app = findApp(query);
+                if (app) {
+                    response = `<strong>${app.name}</strong> is owned by:\n\n👤 ${app.owner.name}\n📧 ${app.owner.email}\n👥 Team: ${app.team}`;
+                } else {
+                    response = "I couldn't identify the app. Please specify the app name or ID.";
+                }
+            }
+            // Process queries
+            else {
+                const app = findApp(query);
+                if (app) {
+                    conversationContext.currentApp = app;
+                }
+                
+                const process = findProcess(query);
+                if (process) {
+                    if (conversationContext.currentApp) {
+                        const app = conversationContext.currentApp;
+                        response = `<div class="app-badge">${app.id}</div>\n\n`;
+                        response += `For <strong>${app.name}</strong>:\n\n`;
+                        response += `👤 Owner: ${app.owner.name} (${app.owner.email})\n`;
+                        response += `👥 Team: ${app.team}\n`;
+                        if (app.tech_lead) {
+                            response += `🔧 Tech Lead: ${app.tech_lead.name} (${app.tech_lead.email})\n`;
+                        }
+                        response += `\n📋 ${process.title}\n\n${process.content}`;
+                        
+                        // Add app-specific contact if available
+                        if (app.on_call) {
+                            response += `\n\n<strong>App-Specific Contacts:</strong>\n`;
+                            response += `• On-call: ${app.on_call.primary}`;
+                            if (app.on_call.backup) {
+                                response += ` (Backup: ${app.on_call.backup})`;
+                            }
+                        }
+                    } else {
+                        response = `📋 ${process.title}\n\n${process.content}`;
+                    }
+                } else {
+                    // No process found - if we found an app, show its info
+                    if (conversationContext.currentApp) {
+                        response = formatAppInfo(conversationContext.currentApp);
+                    } else {
+                        response = "I can help you with:\n\n<strong>App Information:</strong>\n• \"Tell me about app SVC-12345\"\n• \"Show me all payment apps\"\n• \"Who owns the analytics dashboard?\"\n\n<strong>Processes:</strong>\n• SSL certificate renewals\n• Production access\n• Deployment procedures\n\nWhat would you like to know?";
+                    }
+                }
             }
             
             addMessage(response, false);
             
-            // Re-enable input
             input.disabled = false;
             sendBtn.disabled = false;
             input.focus();
